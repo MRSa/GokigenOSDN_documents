@@ -1,0 +1,11 @@
+[Unit]
+Description=Initialize USB OTG Mode (Host or Gadget)
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/usb-otg-switch.sh
+
+[Install]
+WantedBy=multi-user.target
+

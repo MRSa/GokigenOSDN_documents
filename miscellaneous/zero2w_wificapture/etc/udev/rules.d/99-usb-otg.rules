@@ -1,0 +1,3 @@
+SUBSYSTEM=="usb_role", ACTION=="change", RUN+="/usr/local/bin/usb-otg-switch.sh"
+ACTION=="change", SUBSYSTEM=="udc", RUN+="/usr/local/bin/usb-otg-switch.sh"
+
