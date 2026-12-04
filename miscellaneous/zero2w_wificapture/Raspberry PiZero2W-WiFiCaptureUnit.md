@@ -28,9 +28,8 @@ sudo apt install -y linux-headers-rpi-v7 linux-headers-rpi-v7l
 sudo apt install -y brcmfmac-nexmon-dkms firmware-nexmon
 ```
 
-64bit版イメージをお使いの場合は linux-headers-rpi-v8 になる場合がある。
+64bit版イメージを使っている場合は linux-headers-rpi-v8 になる場合がある。
 エラーが出る場合は、「sudo apt install -y kalipi-kernel-headers」または「sudo apt full-upgrade」を実行した後に再試行する。
-
 
 ## Kali Linux での SPI・GPIO 有効化
 
@@ -55,9 +54,8 @@ sudo mkdir -p /work/captures
 sudo chmod a+rw /work/captures
 ```
 
-
 ## 必要なパッケージとPythonライブラリをインストールする
- 
+
 ```bash
 sudo apt update
 sudo apt install -y python3-pip python3-dev python3-pil python3-numpy python3-rpi.gpio fonts-dejavu-core tcpdump tshark aircrack-ng python3-spidev
@@ -66,7 +64,7 @@ sudo pip3 install --break-system-packages luma.lcd
 
 ## usb0 に固定IPアドレスを割り当てる
 
-/etc/network/interfaces.d/usb0 を作成する
+[/etc/network/interfaces.d/usb0](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/network/interface.d/usb0) を作成する
 
 ```
 allow-hotplug usb0
@@ -77,7 +75,7 @@ iface usb0 inet static
 
 ## 自動切り替えスクリプトの作成
 
-/usr/local/bin/usb-otg-switch.sh を作成する
+[/usr/local/bin/usb-otg-switch.sh](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/usr/local/bin/usb-otg-switch.sh) を作成する
    
 ```bash
 #!/bin/bash
@@ -112,7 +110,7 @@ sudo chmod +x /usr/local/bin/usb-otg-switch.sh
 
 ## udev ルールの作成（ケーブル挿抜時の自動検知）
 
-/etc/udev/rules.d/99-usb-otg.rules を作成する
+[/etc/udev/rules.d/99-usb-otg.rules](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/udev/rules.d/99-usb-otg.rules) を作成する
 
 ```
 SUBSYSTEM=="usb_role", ACTION=="change", RUN+="/usr/local/bin/usb-otg-switch.sh"
@@ -127,8 +125,8 @@ sudo udevadm control --reload-rules
 
 ## 起動時の初期判定サービス（systemd）の追加
 
-/etc/systemd/system/usb-otg-init.service を作成する
-    
+[/etc/systemd/system/usb-otg-init.service](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/systemd/usb-otg-init.service) を作成する
+
 ```
 [Unit]
 Description=Initialize USB OTG Mode (Host or Gadget)
@@ -144,7 +142,7 @@ WantedBy=multi-user.target
 
 ## 有線LANを維持しつつ NetworkManager の Wi-Fi スキャンを完全に止める
 
-/etc/NetworkManager/conf.d/unmanaged-wifi.conf を作成する
+[/etc/NetworkManager/conf.d/unmanaged-wifi.conf](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/NetworkManager/conf.d/unmanaged-wifi.conf) を作成する
 
 ```
 [keyfile]
@@ -256,19 +254,19 @@ sudo systemctl daemon-reload
 sudo systemctl enable usb-otg-init.service
 sudo reboot
 ```
-     
+
 ## パケットキャプチャ制御スクリプト(/home/kali/cap_hat.py)の作成
 
-パケットキャプチャ制御スクリプト(cap_hat.py) を /home/kali に置く
+パケットキャプチャ制御スクリプト([cap_hat.py](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/cap_hat.py)) を /home/kali に置く
 
 ## 手動でスクリプトの動作をテストする
 
-/home/kali/cap_hat.py を手動で立ち上げ、画面表示およびスクリプトの動作を確認する。
+[/home/kali/cap_hat.py](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/cap_hat.py) を手動で立ち上げ、画面表示およびスクリプトの動作を確認する。
 
 ## パケットキャプチャ制御スクリプトを電源投入時に自動起動する設定 (systemd)
 
-/etc/systemd/system/cap-hat.service を作成する
- 
+[/etc/systemd/system/cap-hat.service](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/systemd/cap-hat.service) を作成する
+
 ```
 [Unit]
 Description=LCD HAT Wi-Fi Packet Capture Controller
@@ -313,6 +311,5 @@ sudo systemctl enable cap-hat.service
 6. KEY1 を押してキャプチャ終了
 7. キャプチャしたファイルをPCに転送する
 8. PC上でWireShark等を使い、パケットを観察する
-
 
 以上

@@ -25,6 +25,9 @@
 - **[Olympus Air A01 を Bluetooth LE 経由で電源ONにする （備忘録）](https://github.com/MRSa/GokigenOSDN_documents/blob/main/miscellaneous/opc_ble_poweron.md)**
   - [Olympus Air A01](https://jp.omsystem.com/cms/product/opc/a01/index.html) に対して、Bluetooth LE経由で電源ONにする方法の備忘録です。
 
+- **[Raspberry Pi Zero 2 W に kali linux を載せ、Waveshare 1.3inch LCD HAT を搭載して、Wifiモニタ機を作成する](https://github.com/MRSa/GokigenOSDN_documents/blob/main/miscellaneous/zero2w_wificapture/Raspberry%20PiZero2W-WiFiCaptureUnit.md)**
+  - Wi−Fiパケットを確認するためのモニタ機をセットアップする手順です。
+
 --------------------------------------------------------
 
 ## Theta ”Thought” Shutter 関連
