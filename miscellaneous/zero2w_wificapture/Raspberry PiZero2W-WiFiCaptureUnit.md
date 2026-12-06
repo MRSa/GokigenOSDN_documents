@@ -5,7 +5,7 @@
 - [Raspberry Pi Zero 2 W](https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/)
 - [Waveshare 1.3inch LCD HAT](https://www.waveshare.com/1.3inch-lcd-hat.htm)
 - microSDカード (16GB以上) : Zero 2 のシステムディスクとして使用する
-- 有線LANアダプタ
+- 有線LANアダプタ or PCと接続するUSBケーブル(OTG接続)
 
 ![Zero 2デバイス](zero2-device.jpeg)
 
@@ -14,16 +14,56 @@
 - [https://www.kali.org/docs/arm/raspberry-pi-zero-2-w/](https://www.kali.org/docs/arm/raspberry-pi-zero-2-w/) を参照して、ディスクイメージを持ってきてインストールする
 - ファームウェアのパッチは、デフォルトで入っている？ようだ。
 
+### ディスク上にスワップファイルを作成する
+
+メインメモリのサイズは512MB なので、一応スワップファイルを作成し、有効化する。
+
+```bash
+sudo swapon --show
+free -h
+```
+
+```bash
+sudo fallocate -l 4G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+
+sudo swapon /swapfile
+
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+
+free -h
+```
+
+### ローカルタイムをJSTにする (必要時)
+
+```bash
+sudo timedatectl set-timezone Asia/Tokyo
+timedatectl status
+```
+
+### 日本語フォント(noto)を入れる (必要時)
+
+日本語のSSIDを表示するため、日本語フォントを入れる。
+
+```bash
+sudo apt install fonts-noto-cjk fonts-noto-cjk-extra
+```
+
 ### WiFiファームウェアのパッチ処理
 
 #### パッケージリストの更新とカーネルヘッダーの準備
 
-DKMS（ドライバの自動ビルド）に必要なカーネルヘッダーと、Nexmon関連パッケージをインストールする。 
+DKMS（ドライバの自動ビルド）に必要なカーネルヘッダーと、Nexmon関連パッケージをインストールする。
+
 - [https://www.kali.org/docs/arm/raspberry-pi-zero-2-w/](https://www.kali.org/docs/arm/raspberry-pi-zero-2-w/)
 - [https://www.kali.org/blog/raspberry-pi-wi-fi-glow-up/](https://www.kali.org/blog/raspberry-pi-wi-fi-glow-up/)
 
+パッケージを最新に更新する(「sudo apt full-upgrade」を実行する)と、非常に時間がかかる。
+
 ```bash
 sudo apt update
+sudo apt full-upgrade
 sudo apt install -y linux-headers-rpi-v7 linux-headers-rpi-v7l
 sudo apt install -y brcmfmac-nexmon-dkms firmware-nexmon
 ```
@@ -35,13 +75,13 @@ sudo apt install -y brcmfmac-nexmon-dkms firmware-nexmon
 
 /boot/firmware/config.txt または /boot/config.txt を編集し、以下の行を有効化する
 
-```
+```text
 dtparam=spi=on
 ```
 
 /boot/firmware/config.txt または /boot/config.txt に [all] セクションの下などに以下を追記する
 
-```
+```text
 dtoverlay=dwc2,dr_mode=otg
 ```
 
@@ -66,7 +106,7 @@ sudo pip3 install --break-system-packages luma.lcd
 
 [/etc/network/interfaces.d/usb0](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/network/interface.d/usb0) を作成する
 
-```
+```text
 allow-hotplug usb0
 iface usb0 inet static
     address 10.55.0.1
@@ -76,7 +116,7 @@ iface usb0 inet static
 ## 自動切り替えスクリプトの作成
 
 [/usr/local/bin/usb-otg-switch.sh](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/usr/local/bin/usb-otg-switch.sh) を作成する
-   
+
 ```bash
 #!/bin/bash
 
@@ -112,7 +152,7 @@ sudo chmod +x /usr/local/bin/usb-otg-switch.sh
 
 [/etc/udev/rules.d/99-usb-otg.rules](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/udev/rules.d/99-usb-otg.rules) を作成する
 
-```
+```text
 SUBSYSTEM=="usb_role", ACTION=="change", RUN+="/usr/local/bin/usb-otg-switch.sh"
 ACTION=="change", SUBSYSTEM=="udc", RUN+="/usr/local/bin/usb-otg-switch.sh"
 ```
@@ -127,7 +167,7 @@ sudo udevadm control --reload-rules
 
 [/etc/systemd/system/usb-otg-init.service](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/systemd/usb-otg-init.service) を作成する
 
-```
+```text
 [Unit]
 Description=Initialize USB OTG Mode (Host or Gadget)
 After=network.target
@@ -144,7 +184,7 @@ WantedBy=multi-user.target
 
 [/etc/NetworkManager/conf.d/unmanaged-wifi.conf](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/NetworkManager/conf.d/unmanaged-wifi.conf) を作成する
 
-```
+```text
 [keyfile]
 unmanaged-devices=interface-name:wlan0;interface-name:wlan0mon
 ```
@@ -171,7 +211,7 @@ sudo make install
 
 nexutil をコンパイルしたときに次のようなエラーが出ることがある。
 
-```
+```text
 In file included from ./include/bcmtlv.h:23,
  from ./include/bcmutils.h:24,
  from bcmutils.c:20:
@@ -267,7 +307,7 @@ sudo reboot
 
 [/etc/systemd/system/cap-hat.service](https://raw.githubusercontent.com/MRSa/GokigenOSDN_documents/refs/heads/main/miscellaneous/zero2w_wificapture/etc/systemd/cap-hat.service) を作成する
 
-```
+```text
 [Unit]
 Description=LCD HAT Wi-Fi Packet Capture Controller
 After=network.target
@@ -287,6 +327,7 @@ WantedBy=multi-user.target
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable cap-hat.service
+reboot
 ```
 
 ## キーの操作
@@ -299,7 +340,9 @@ sudo systemctl enable cap-hat.service
 
 ## キャプチャファイルの保管場所
 
-/work/captures 
+```text
+/work/captures
+```
 
 ## 典型的ユースケース
 
