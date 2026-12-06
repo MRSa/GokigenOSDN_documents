@@ -12,7 +12,10 @@
 ## kali linux のインストール
 
 - [https://www.kali.org/docs/arm/raspberry-pi-zero-2-w/](https://www.kali.org/docs/arm/raspberry-pi-zero-2-w/) を参照して、ディスクイメージを持ってきてインストールする
-- ファームウェアのパッチは、デフォルトで入っている？ようだ。
+- 取得先は [https://www.kali.org/get-kali/#kali-arm](https://www.kali.org/get-kali/#kali-arm) から。
+  - [https://kali.download/arm-images/kali-2026.3/kali-linux-2026.3-raspberry-pi-zero-2-w-armhf.img.xz](https://kali.download/arm-images/kali-2026.3/kali-linux-2026.3-raspberry-pi-zero-2-w-armhf.img.xz) を使用した。 (2026.12時点)
+- モニタモードに切り替えるようにするためのファームウェアのパッチは、デフォルトで入っているようだ。
+  - kernel は、6.12.34、それ以上上げるとパッチがサポートしてない？ (2026.12時点)
 
 ### ディスク上にスワップファイルを作成する
 
