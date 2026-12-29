@@ -1,0 +1,2 @@
+AGENTS.md と docs/08_implementation_plan.md を確認して、Phase 1 を開始してください。アプリの概要を伝えるので、まず必要な質問をしてください。
+
