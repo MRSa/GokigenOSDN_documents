@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglu1-mesa \
     openjdk-21-jdk-headless \
     openssh-client \
+    clang cmake ninja-build pkg-config libgtk-3-dev \
     && rm -rf /var/lib/apt/lists/*
 
 ARG UID=1000
